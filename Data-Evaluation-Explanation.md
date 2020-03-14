@@ -1,3 +1,4 @@
+### Output dat file
     Array<T,2> velocity;
     lattice.get(nx/2, ny/2).computeVelocity(velocity);
     pcout << "Velocity in the middle of the lattice: ("
@@ -35,3 +36,22 @@ In Palabos, use _plb_ofstream_ , not _ofstream_ to output file, for normal paral
 **computeAverageDensity(lattice)与computeAverageEnergy(lattice)是Palabos预先就有的功能，计算平均密度和平均能量**
 <br/>
 _computeAverageDensity(lattice) and computeAverageEnergy(lattice)_ are predefined functionals in Palabos，to calculate average density and energy respectively.
+
+### Output VTK file
+
+    void writeVTK(MultiBlockLattice3D<T,DESCRIPTOR>& lattice,
+               IncomprFlowParam<T> const& parameters, plint iter) {
+     T dx = parameters.getDeltaX();
+     T dt = parameters.getDeltaT();
+     VtkImageOutput3D<T> vtkOut(createFileName("vtk", iter, 6), dx);
+     vtkOut.writeData<float>(*computeDensity(lattice), "density", 1.);
+     vtkOut.writeData<3,float>(*computeVelocity(lattice), "velocity", dx/dt); } 
+    //Codes from tutorial1_1_7
+<br/>
+
+      pcout << "Writing VTK file at time "
+                       << iT*parameters.getDeltaT() << endl;
+                 writeVTK(lattice, parameters, iT);
+    //Codes from tutorial1_1_7
+**VTK文件中存储的都是无量纲的变量，所以输出的时候需要dx来表示格子的尺寸，在上面的代码里，double被替换为float来缩小数据大小。**
+VTK file stores dimentionless variables, so it is needed to use _dx_ to represent cell's size when output. In the code above, _double_ was replaced by _float_ to reduce data size.  
